@@ -1,0 +1,32 @@
+package com.mxhieu.doantotnghiep.dto.response;
+
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.time.LocalDateTime;
+
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class TeacherprofileResponse {
+    private String email;
+    private String fullName;
+    private String phone;
+    private String address;
+    private String sex;
+    private LocalDateTime birhday;
+    private String bio;
+    private String title;
+    private Integer officeHourStart;
+    private Integer officeHourEnd;
+    private String cccd;
+    private String university;
+    private Integer graduationYear;
+    private String major;
+    private String degree;
+    private String teachingExperience;
+    private String englishCertificate;
+}
