@@ -48,7 +48,7 @@ public class UserEntity {
     @Column(name = "Sex")
     private String sex;
 
-    @Column(name = "Birthday")
+    @Column(name = "Birhday")
     private LocalDateTime birthday;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)

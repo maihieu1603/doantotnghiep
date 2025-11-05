@@ -42,7 +42,7 @@ public class TeacherprofileController {
                 .build();
     }
     @GetMapping("/Teacherprofile")
-    public ApiResponse<TeacherprofileResponse> getTeacherprofile(@RequestParam Long id) {
+    public ApiResponse<TeacherprofileResponse> getTeacherprofile(@RequestParam Integer id) {
 
         return ApiResponse.<TeacherprofileResponse>builder()
                 .code(200)

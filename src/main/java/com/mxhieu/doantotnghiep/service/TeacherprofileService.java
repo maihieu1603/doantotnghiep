@@ -11,5 +11,5 @@ public interface TeacherprofileService {
 
     List<TeacherprofileResponse> getAllTeacherProfiles();
 
-    TeacherprofileResponse getTeacherProfileByID(Long id);
+    TeacherprofileResponse getTeacherProfileByID(Integer id);
 }

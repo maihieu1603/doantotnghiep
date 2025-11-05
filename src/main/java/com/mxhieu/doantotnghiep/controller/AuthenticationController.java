@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.*;
 @RequiredArgsConstructor
 public class AuthenticationController {
     AuthenticationService authenticationService;
+
     @PostMapping("/login")
     public ApiResponse<AuthenticationResponse> login(@RequestBody AuthenticationRequest authenticationRequest) {
         AuthenticationResponse response = authenticationService.logIn(authenticationRequest);
@@ -34,5 +35,4 @@ public class AuthenticationController {
                 .data(response)
                 .build();
     }
-
 }

@@ -89,15 +89,12 @@ public class TeacherprofileServiceImpl implements TeacherprofileService {
     @Override
     public List<TeacherprofileResponse> getAllTeacherProfiles() {
         List<TeacherprofileEntity> teacherprofiles = teacherprofileRepository.findAll();
-        List<TeacherprofileResponse> result = new ArrayList<>();
-        for (TeacherprofileEntity teacherprofile : teacherprofiles) {
-            result.add(teacherprofileConverter.convertToTeacherprofileResponse(teacherprofile));
-        }
-        return result;
+        return teacherprofileConverter.toResponseList(teacherprofiles, TeacherprofileResponse.class);
     }
 
     @Override
-    public TeacherprofileResponse getTeacherProfileByID(Long id) {
-        return teacherprofileConverter.convertToTeacherprofileResponse(teacherprofileRepository.findById(id).get());
+    public TeacherprofileResponse getTeacherProfileByID(Integer id) {
+
+        return teacherprofileConverter.toResponse(teacherprofileRepository.findById(id).get(),TeacherprofileResponse.class);
     }
 }
