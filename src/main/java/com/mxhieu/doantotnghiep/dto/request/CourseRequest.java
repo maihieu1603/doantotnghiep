@@ -8,10 +8,13 @@ import lombok.*;
 @ToString
 @Builder
 public class CourseRequest {
+    private Integer id;
     private String trackCode;
     private String title;
     private String description;
     private Integer levelTag;
     private Integer isPublished;
     private Integer teacherId;
+    private Integer studentProfileId;
+    private String type;
 }

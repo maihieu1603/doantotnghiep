@@ -2,6 +2,7 @@ package com.mxhieu.doantotnghiep.service;
 
 import com.mxhieu.doantotnghiep.dto.request.ModuleRequest;
 import com.mxhieu.doantotnghiep.dto.response.ModuleResponse;
+import com.mxhieu.doantotnghiep.entity.ModuleEntity;
 
 import java.util.List;
 
@@ -10,4 +11,12 @@ public interface ModuleService {
     List<ModuleResponse> getAll();
 
     Long getMaxOrder(Integer courseId);
+    Long compleatedStars(Integer courseId, Integer studentProfileId);
+    List<ModuleResponse> getResponseDetailList(List<ModuleEntity> moduleEntities, Integer studentProfileId);
+
+    List<ModuleResponse> getAllModulesOfCourse(int courseId);
+
+    void updateModule(ModuleRequest request);
+
+    void deleteModule(Integer id);
 }

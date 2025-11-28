@@ -5,6 +5,7 @@ import com.mxhieu.doantotnghiep.dto.request.DataMailDTO;
 import com.mxhieu.doantotnghiep.dto.request.UserRequest;
 import com.mxhieu.doantotnghiep.dto.response.UserRespone;
 import com.mxhieu.doantotnghiep.entity.RoleEntity;
+import com.mxhieu.doantotnghiep.entity.StudentProfileEntity;
 import com.mxhieu.doantotnghiep.entity.UserEntity;
 import com.mxhieu.doantotnghiep.entity.UserRoleEntity;
 import com.mxhieu.doantotnghiep.exception.AppException;
@@ -21,6 +22,7 @@ import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.bind.annotation.PostMapping;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -73,13 +75,17 @@ public class UserServiceImpl implements UserService {
         UserEntity newUser = new UserEntity();
         newUser.setEmail(user.getEmail());
         newUser.setPassword(passwordEncoder.encode(generatedPassword));
-        newUser.setSatus("ACTIVE");
+        newUser.setStatus("ACTIVE");
         newUser.setCreateAt(LocalDateTime.now());
 
         userRepository.save(newUser);
+        RoleEntity role;
 
-        RoleEntity role = roleRepository.findByValue("TEACHER").orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
-
+        if(user.getRole().equals("TEACHER")){
+            role = roleRepository.findByValue("TEACHER").orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+        }else{
+            role = roleRepository.findByValue("STUDENT").orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+        }
         UserRoleEntity userRole = new UserRoleEntity();
         userRole.setUser(newUser);
         userRole.setRole(role);
@@ -117,6 +123,49 @@ public class UserServiceImpl implements UserService {
         return userConverter.toInForUser(userEntity, roles);
     }
 
+    @Override
+    public void createStudent(UserEntity user, String otp) {
+        boolean verified = verificationService.verifyCode(user.getEmail(), otp);
+        if (!verified) {
+            throw new AppException(ErrorCode.INVALID_OTP);
+        }
+
+        // 1️⃣ Sinh mật khẩu ngẫu nhiên (8 ký tự gồm chữ + số)
+        String generatedPassword = PasswordUtil.generateRandomPassword(8);
+
+        // 2️⃣ Tạo user mới
+        UserEntity newUser = new UserEntity();
+        newUser.setEmail(user.getEmail());
+        newUser.setPassword(passwordEncoder.encode(generatedPassword));
+        newUser.setStatus("ACTIVE");
+        newUser.setCreateAt(LocalDateTime.now());
+
+        userRepository.save(newUser);
+        RoleEntity role = roleRepository.findByValue("STUDENT").orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+        UserRoleEntity userRole = new UserRoleEntity();
+        userRole.setUser(newUser);
+        userRole.setRole(role);
+        userRole.setAssignedAt(LocalDateTime.now());
+        userRoleRepository.save(userRole);
+
+
+        // 3️⃣ Gửi email thông báo mật khẩu
+        try {
+            DataMailDTO dataMail = new DataMailDTO();
+            dataMail.setTo(user.getEmail());
+            dataMail.setSubject("Tài khoản của bạn đã được tạo thành công");
+
+            Map<String, Object> props = new HashMap<>();
+            props.put("email", user.getEmail());
+            props.put("password", generatedPassword); // gửi mật khẩu thật
+            props.put("loginUrl", "https://your-frontend-app.com/login");
+            dataMail.setProps(props);
+
+            mailService.sendMail(dataMail, "user_created_template"); // HTML template bạn sẽ tạo
+        } catch (MessagingException e) {
+            e.printStackTrace();
+        }
+    }
 
 
 }

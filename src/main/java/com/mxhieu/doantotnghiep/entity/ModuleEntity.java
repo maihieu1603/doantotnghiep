@@ -1,16 +1,15 @@
 package com.mxhieu.doantotnghiep.entity;
 
+import com.mxhieu.doantotnghiep.utils.ModuleType;
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.List;
 
 @Entity
 @Table(name = "module")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
@@ -32,6 +31,10 @@ public class ModuleEntity {
 
     @Column(name = "Score")
     private Integer score;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "Type")
+    private ModuleType type;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "CourseID")

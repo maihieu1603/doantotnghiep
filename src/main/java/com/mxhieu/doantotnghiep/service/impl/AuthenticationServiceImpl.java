@@ -44,8 +44,24 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         if (!authenticated) {
             throw new AppException(ErrorCode.PASSWORD_NOT_MATCH);
         }
+
+        if(user.getStatus().equals("INACTIVE")) {
+            throw new AppException(ErrorCode.USER_INACTIVE);
+        }
+        int id;
+        String name = user.getFullName();
+        List<RoleEntity> roles = roleRepository.findByEmail(user.getEmail()).orElseThrow(() -> new AppException(ErrorCode.ROLE_NOT_FOUND));
+        if(roles.stream().anyMatch(role -> role.getValue().equals("TEACHER")) && user.getTeacherprofile() != null) {
+            id = user.getTeacherprofile().getId();
+        } else if(roles.stream().anyMatch(role -> role.getValue().equals("STUDENT")) && user.getStudentprofile() != null) {
+            id = user.getStudentprofile().getId();
+        }else {
+            id = user.getId();
+        }
         return AuthenticationResponse.builder()
-                .token(generateToken(request.getEmail()))
+                .id(id)
+                .name(name)
+                .token(generateToken(request.getEmail(),id,name))
                 .refreshToken(generateRefreshToken(request.getEmail()))
                 .verified(authenticated)
                 .build();
@@ -57,13 +73,15 @@ public class AuthenticationServiceImpl implements AuthenticationService {
             JWSObject jwsObject = JWSObject.parse(refreshToken);
             JWTClaimsSet jwtClaimsSet = JWTClaimsSet.parse(jwsObject.getPayload().toJSONObject());
             String email = jwtClaimsSet.getSubject();
+            int id = jwtClaimsSet.getIntegerClaim("id");
+            String name = jwtClaimsSet.getStringClaim("name");
 
             if(jwtClaimsSet.getExpirationTime().before(new Date()) || !"refresh".equals(jwtClaimsSet.getStringClaim("type"))) {
                 throw new AppException(ErrorCode.INVALID_REFRESH_TOKEN);
             }
 
             return AuthenticationResponse.builder()
-                    .token(generateToken(email))
+                    .token(generateToken(email, id, name))
                     .refreshToken(refreshToken)
                     .build();
 
@@ -93,15 +111,17 @@ public class AuthenticationServiceImpl implements AuthenticationService {
         }
     }
 
-    public String generateToken(String email) {
+    public String generateToken(String requestEmail, int id, String name) {
         JWSHeader jwsHeader = new JWSHeader(JWSAlgorithm.HS512);
         JWTClaimsSet jwtClaimsSet = new JWTClaimsSet.Builder()
-                .subject(email)
+                .subject(requestEmail)
                 .issuer("com.mxhieu")
                 .issueTime(new Date())
                 .expirationTime(Date.from(Instant.now().plus(1, java.time.temporal.ChronoUnit.HOURS)))
-                .claim("role", getRoleFromEmail(email))
+                .claim("role", getRoleFromEmail(requestEmail))
                 .claim("type", "access")
+                .claim("id", id)
+                .claim("name",name)
                 .build();
 
         Payload payload = new Payload(jwtClaimsSet.toJSONObject());

@@ -13,6 +13,7 @@ public interface UserService {
     void checkEmailExistsAndSendCode(UserRequest user);
     void createUser(UserRequest user, String otp);
     UserRespone getMyInfor();
+    void createStudent(UserEntity user, String otp);
 }
 
 

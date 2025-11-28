@@ -10,6 +10,10 @@ public interface TeacherprofileService {
     void createTeacherProfile(TeacherprofileRequest request);
 
     List<TeacherprofileResponse> getAllTeacherProfiles();
+    List<TeacherprofileResponse> getAllTeacherProfilesActive();
 
     TeacherprofileResponse getTeacherProfileByID(Integer id);
+
+    void terminateTeacherProfile(Integer id);
+
 }

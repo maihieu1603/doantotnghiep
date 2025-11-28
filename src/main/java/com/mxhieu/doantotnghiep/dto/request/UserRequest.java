@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 public class UserRequest {
     private Integer id;
+
     private String email;
     private String password;
     private String fullName;
@@ -20,5 +21,6 @@ public class UserRequest {
     private String phone;
     private String address;
     private String sex;
-    private LocalDateTime birhday;
+    private String birhday;
+    private String role;
 }

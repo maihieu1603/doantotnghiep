@@ -3,7 +3,10 @@ package com.mxhieu.doantotnghiep.controller;
 import com.mxhieu.doantotnghiep.dto.request.UserRequest;
 import com.mxhieu.doantotnghiep.dto.response.ApiResponse;
 import com.mxhieu.doantotnghiep.dto.response.UserRespone;
+import com.mxhieu.doantotnghiep.exception.AppException;
+import com.mxhieu.doantotnghiep.exception.ErrorCode;
 import com.mxhieu.doantotnghiep.service.UserService;
+import com.mxhieu.doantotnghiep.service.VerificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -14,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 public class UserController {
 
     private final UserService userService;
+    private final VerificationService verificationService;
 
     @GetMapping("/myInfor")
     public ApiResponse<UserRespone> getMyInfor() {
@@ -30,6 +34,12 @@ public class UserController {
      */
     @PostMapping("/check-email")
     public ApiResponse checkEmail(@RequestBody UserRequest user) {
+        if (user.getEmail() == null || user.getEmail().isBlank()) {
+            ApiResponse response = new ApiResponse();
+            response.setCode(400);
+            response.setMessage("Email không được để trống");
+            return response;
+        }
         userService.checkEmailExistsAndSendCode(user);
         ApiResponse response = new ApiResponse();
         response.setCode(200);
@@ -42,11 +52,12 @@ public class UserController {
      */
     @PostMapping("/verify")
     public ApiResponse verifyAndCreate(@RequestBody UserRequest user,
-                                             @RequestParam String otp) {
+                                       @RequestParam String otp) {
         userService.createUser(user, otp);
         ApiResponse response = new ApiResponse();
         response.setCode(200);
         response.setMessage("Tài khoản đã được tạo thành công!");
         return response;
     }
+
 }

@@ -41,7 +41,10 @@ public class FileUtils {
 
     // Kiểm tra extension của file có được phép hay không
     public boolean checkFileExtension(String fileExtension) {
-        List<String> extensions = new ArrayList<>(List.of("png", "jpg", "jpeg", "pdf"));
+        List<String> extensions = new ArrayList<>(List.of(
+                "png", "jpg", "jpeg", "pdf",    // ảnh & tài liệu
+                "mp4", "mov", "avi", "mkv", "wmv" // video
+        ));
         return extensions.contains(fileExtension.toLowerCase());
     }
 }

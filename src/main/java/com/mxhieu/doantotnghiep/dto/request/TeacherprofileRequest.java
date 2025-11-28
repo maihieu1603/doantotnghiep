@@ -15,7 +15,7 @@ public class TeacherprofileRequest {
     private String phone;
     private String address;
     private String sex;
-    private LocalDateTime birhday;
+    private String birthday;
     private String bio;
     private String title;
     private Integer officeHourStart;

@@ -30,22 +30,26 @@ public class SecurityConfig {
     private String secretKey;
 
     private String[] publicEndpoints = {
-            "/auth/login",    // Cho phép login
-            "/auth/refresh-token", // Cho phép refresh token
+            "/auth/login",
+            "/auth/refresh-token",
+            "/users/check-email",
+            "/verify/otp",
+            "/studentprofiles/create"
     };
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
                 .csrf(AbstractHttpConfigurer::disable) // Tắt CSRF (vì ứng dụng thường dùng token thay cho cookie session)
+                .cors(cors -> {})
                 .authorizeHttpRequests(request ->
                         request
                                 // Cho phép POST vào các endpoint public không cần authentication
-                                .requestMatchers(HttpMethod.POST, publicEndpoints).permitAll()
+                                .requestMatchers(publicEndpoints).permitAll()
                                 // GET /users chỉ cho ADMIN truy cập
 //                                .requestMatchers(HttpMethod.GET, "/teacherprofiles/**").hasRole("ADMIN")
                                 // Các request còn lại đều yêu cầu authentication
-                                .anyRequest().permitAll()
+                                .anyRequest().authenticated()
                 );
 
         // Cấu hình Resource Server dùng JWT

@@ -1,19 +1,18 @@
 package com.mxhieu.doantotnghiep.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
 @Entity
 @Table(name = "mediaasset")
-public class MediaassetEntity {
+public class MediaAssetEntity {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "ID")
     private Integer id;
 
@@ -31,6 +30,9 @@ public class MediaassetEntity {
 
     @Column(name = "MediaData")
     private byte[] mediaData;
+
+    @Column(name = "name")
+    private String name;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "LessonID")

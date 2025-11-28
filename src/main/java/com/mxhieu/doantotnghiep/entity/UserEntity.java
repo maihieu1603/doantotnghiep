@@ -1,20 +1,20 @@
 package com.mxhieu.doantotnghiep.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Entity
 @Table(name = "user")
-@Data
+@Getter
+@Setter
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
+
 public class UserEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,8 +30,8 @@ public class UserEntity {
     @Column(name = "FullName")
     private String fullName;
 
-    @Column(name = "Satus")
-    private String satus;
+    @Column(name = "Status")
+    private String status;
 
     @Column(name = "CreateAt")
     private LocalDateTime createAt;
@@ -49,11 +49,17 @@ public class UserEntity {
     private String sex;
 
     @Column(name = "Birhday")
-    private LocalDateTime birthday;
+    private LocalDate birthday;
 
     @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<UserRoleEntity> userRole;
 
     @OneToOne(mappedBy = "user",fetch = FetchType.LAZY)
     private TeacherprofileEntity teacherprofile;
+
+    @OneToOne(mappedBy = "user",fetch = FetchType.LAZY)
+    private StudentProfileEntity studentprofile ;
+
+    @OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL)
+    private List<QuestionEntity> questions;
 }

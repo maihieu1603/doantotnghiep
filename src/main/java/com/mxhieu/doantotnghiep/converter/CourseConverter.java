@@ -15,6 +15,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 
 @Component
 @RequiredArgsConstructor
@@ -23,6 +25,7 @@ public class CourseConverter extends BaseConverter<CourseEntity, CourseRequest, 
     private final TrackRepository trackRepository;
     private final TeacheprofileRepository teacheprofileRepository;
     private final FileUtils fileUtils;
+    private final ModuleConverter moduleConverter;
 
     public CourseEntity toCourseEntity(CourseRequest request, MultipartFile file) {
         CourseEntity course = modelMapper.map(request, CourseEntity.class);
@@ -51,15 +54,30 @@ public class CourseConverter extends BaseConverter<CourseEntity, CourseRequest, 
     }
 
     public CourseResponse toCourseResponse(CourseEntity course) {
-        // 🔹 Dùng ModelMapper để map cơ bản
         CourseResponse response = modelMapper.map(course, CourseResponse.class);
-
-        // 🔹 Thêm các field đặc biệt (nếu cần)
-        if (course.getTrack() != null) {
-            response.setTrackCode(course.getTrack().getCode());
-            response.setTrackName(course.getTrack().getName());
-        }
-
         return response;
+    }
+
+    public CourseResponse toCourseResponseByTeacher(CourseEntity courseEntity) {
+        CourseResponse response = new CourseResponse();
+        response.setId(courseEntity.getId());
+        response.setTitle(courseEntity.getTitle());
+        response.setDescription(courseEntity.getDescription());
+        response.setTrackName(courseEntity.getTrack().getName());
+        return response;
+    }
+    public List<CourseResponse> toCourseResponsesOverView(List<CourseEntity> courses) {
+        List<CourseResponse> courseResponses = new ArrayList<>();
+        courses.forEach(course -> {
+            CourseResponse response = new CourseResponse();
+            response.setId(course.getId());
+            response.setTitle(course.getTitle());
+            response.setDescription(course.getDescription());
+            response.setImgData(course.getImgData());
+            response.setTeacherName(course.getTeacherprofile().getUser().getFullName());
+            courseResponses.add(response);
+        });
+
+        return courseResponses;
     }
 }

@@ -27,12 +27,36 @@ public class ModuleController {
                 .data(moduleService.getAll())
                 .build();
     }
+    @GetMapping("/course/{courseId}")
+    public ApiResponse<?> getAllModulesOfCourse(@PathVariable int courseId) {
+        return ApiResponse.builder()
+                .code(200)
+                .message("Success")
+                .data(moduleService.getAllModulesOfCourse(courseId))
+                .build();
+    }
     @GetMapping("/maxOrder/{courseId}" )
     public ApiResponse<?> getMaxOrder(@PathVariable Integer courseId) {
         return ApiResponse.builder()
                 .code(200)
                 .message("Success")
                 .data(moduleService.getMaxOrder(courseId))
+                .build();
+    }
+    @PutMapping()
+    public ApiResponse<?> updateModule(@RequestBody ModuleRequest request) {
+        moduleService.updateModule(request);
+        return ApiResponse.builder()
+                .code(200)
+                .message("Module Updated")
+                .build();
+    }
+    @DeleteMapping("/{id}")
+    public ApiResponse<?> deleteModule(@PathVariable Integer id) {
+        moduleService.deleteModule(id);
+        return ApiResponse.builder()
+                .code(200)
+                .message("Module Deleted")
                 .build();
     }
 }

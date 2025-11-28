@@ -1,10 +1,13 @@
 package com.mxhieu.doantotnghiep.converter.base;
 
+import com.mxhieu.doantotnghiep.dto.response.LessonResponse;
+import com.mxhieu.doantotnghiep.entity.LessonEntity;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -17,7 +20,9 @@ public abstract class BaseConverter<E, REQ, RES> {
 
     @Autowired
     protected ModelMapper modelMapper;
-
+    public <T> T toRequest(Map<String, Object> map, Class<T> dtoClass) {
+        return modelMapper.map(map, dtoClass);
+    }
     /**
      * Chuyển từ Request DTO sang Entity
      */
@@ -40,4 +45,5 @@ public abstract class BaseConverter<E, REQ, RES> {
                 .map(entity -> toResponse(entity, responseClass))
                 .collect(Collectors.toList());
     }
+
 }

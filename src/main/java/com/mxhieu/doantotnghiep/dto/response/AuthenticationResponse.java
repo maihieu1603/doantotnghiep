@@ -12,6 +12,8 @@ import lombok.experimental.FieldDefaults;
 @JsonInclude(JsonInclude.Include.NON_NULL)
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class AuthenticationResponse {
+    Integer id;
+    String name;
     String token;
     String refreshToken;
     Boolean verified;

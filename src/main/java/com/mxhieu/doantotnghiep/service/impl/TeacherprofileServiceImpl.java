@@ -20,9 +20,11 @@ import com.mxhieu.doantotnghiep.utils.PasswordUtil;
 import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -40,6 +42,7 @@ public class TeacherprofileServiceImpl implements TeacherprofileService {
     private final RoleRepository roleRepository;
     private final UserRoleRepository userRoleRepository;
     private final TeacherprofileConverter teacherprofileConverter;
+    private final UserService userService;
 
 
     @Override
@@ -51,9 +54,11 @@ public class TeacherprofileServiceImpl implements TeacherprofileService {
     @Override
     public void createTeacherProfile(TeacherprofileRequest request) {
         UserEntity user = modelMapper.map(request, UserEntity.class);
+
+        user.setBirthday(LocalDate.parse(request.getBirthday()));
         String generatedPassword = PasswordUtil.generateRandomPassword(8);
         user.setPassword(passwordEncoder.encode(generatedPassword));
-        user.setSatus("ACTIVE");
+        user.setStatus("ACTIVE");
         user.setCreateAt(LocalDateTime.now());
         userRepository.save(user);
 
@@ -82,6 +87,9 @@ public class TeacherprofileServiceImpl implements TeacherprofileService {
             mailService.sendMail(dataMail, "user_created_template"); // HTML template bạn sẽ tạo
         } catch (MessagingException e) {
             e.printStackTrace();
+        }catch (Exception e) {
+            System.err.println("Email send failed: " + e.getMessage());
+            throw new AppException(ErrorCode.EMAIL_SEND_FAILED);
         }
 
     }
@@ -93,8 +101,22 @@ public class TeacherprofileServiceImpl implements TeacherprofileService {
     }
 
     @Override
+    public List<TeacherprofileResponse> getAllTeacherProfilesActive() {
+        List<TeacherprofileEntity> teacherprofiles = teacherprofileRepository.findAllActiveTeachers();
+        return teacherprofileConverter.toResponseList(teacherprofiles, TeacherprofileResponse.class);
+    }
+
+    @Override
     public TeacherprofileResponse getTeacherProfileByID(Integer id) {
 
         return teacherprofileConverter.toResponse(teacherprofileRepository.findById(id).get(),TeacherprofileResponse.class);
+    }
+
+    @Override
+    public void terminateTeacherProfile(Integer id) {
+        TeacherprofileEntity teacherprofile = teacherprofileRepository.findById(id).orElseThrow(() -> new AppException(ErrorCode.TEACHERPROFILE_NOT_FOUND));
+        UserEntity user = teacherprofile.getUser();
+        user.setStatus("INACTIVE");
+        userRepository.save(user);
     }
 }

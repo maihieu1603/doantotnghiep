@@ -12,12 +12,13 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 public class TeacherprofileResponse {
+    private Integer id;
     private String email;
     private String fullName;
     private String phone;
     private String address;
     private String sex;
-    private LocalDateTime birhday;
+    private String birhday;
     private String bio;
     private String title;
     private Integer officeHourStart;
@@ -29,4 +30,5 @@ public class TeacherprofileResponse {
     private String degree;
     private String teachingExperience;
     private String englishCertificate;
+    private String status;
 }

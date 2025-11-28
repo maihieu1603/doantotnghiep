@@ -8,18 +8,21 @@ import com.mxhieu.doantotnghiep.entity.ModuleEntity;
 import com.mxhieu.doantotnghiep.exception.AppException;
 import com.mxhieu.doantotnghiep.exception.ErrorCode;
 import com.mxhieu.doantotnghiep.repository.CourseRepository;
+import com.mxhieu.doantotnghiep.repository.LessonRepository;
+import com.mxhieu.doantotnghiep.repository.ModuleRepository;
+import com.mxhieu.doantotnghiep.service.ModuleService;
+import lombok.RequiredArgsConstructor;
 import org.modelmapper.ModelMapper;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
+@RequiredArgsConstructor
 public class ModuleConverter extends BaseConverter<ModuleEntity, ModuleRequest, ModuleResponse> {
-    @Autowired
-    ModelMapper modelMapper;
-    @Autowired
-    CourseRepository courseRepository;
+    private final ModelMapper modelMapper;
+    private final CourseRepository courseRepository;
 
     @Override
     public ModuleEntity toEntity(ModuleRequest request, Class<ModuleEntity> entityClass) {
@@ -33,6 +36,16 @@ public class ModuleConverter extends BaseConverter<ModuleEntity, ModuleRequest, 
     public ModuleResponse toResponse(ModuleEntity entity, Class<ModuleResponse> responseClass) {
         ModuleResponse response = super.toResponse(entity, responseClass);
         response.setCourseId(entity.getCourse().getId());
+        return response;
+    }
+    public ModuleResponse toResponseByTeacherOrAdmin(ModuleEntity entity) {
+        ModuleResponse response = ModuleResponse.builder()
+                .id(entity.getId())
+                .title(entity.getTitle())
+                .orderIndex(entity.getOrderIndex())
+                .description(entity.getDescription())
+                .type(entity.getType())
+                .build();
         return response;
     }
 }

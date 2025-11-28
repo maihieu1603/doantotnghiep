@@ -6,10 +6,7 @@ import com.mxhieu.doantotnghiep.entity.TrackEntity;
 import com.mxhieu.doantotnghiep.repository.TrackRepository;
 import com.mxhieu.doantotnghiep.service.TrackService;
 import lombok.RequiredArgsConstructor;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -18,24 +15,49 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TrackController {
     private  final TrackService trackService;
-    private final TrackRepository trackRepository;
-    @GetMapping
+    @GetMapping()
     public ApiResponse<Object> findAll() {
-        return new ApiResponse<List<TrackResponse>>()
+        return ApiResponse
                 .builder()
                 .code(200)
                 .message("Success")
-                .data(trackService.findAll())
+                .data(trackService.findAll("MAIN"))
                 .build();
     }
-    @GetMapping("/track")
-    public ApiResponse<Object> getTrack(@RequestParam String code) {
-        System.out.println("Code received: " + code);
-        return new ApiResponse<TrackEntity>()
+    @GetMapping("/courses")
+    public ApiResponse<Object> getCoursesOfTrackByAdmin(@RequestParam String type) {
+        return ApiResponse
                 .builder()
                 .code(200)
                 .message("Success")
-                .data(trackRepository.findByCode(code).orElseThrow(() -> new RuntimeException("Track not found")))
+                .data(trackService.findAllByAdmin(type))
+                .build();
+    }
+    @GetMapping("/courses/teacher")
+    public ApiResponse<Object> getCoursesOfTrackByTeacher(@RequestParam String type, @RequestParam Integer teacherId) {
+        return ApiResponse
+                .builder()
+                .code(200)
+                .message("Success")
+                .data(trackService.findAllByTeacher(type,teacherId))
+                .build();
+    }
+    @GetMapping("{code}/courses-main")
+    public ApiResponse<Object> getCoursesMainByTrackId(@PathVariable String code) {
+        return ApiResponse
+                .builder()
+                .code(200)
+                .message("Success")
+                .data(trackService.getCoursesByTrackCode(code,"Main"))
+                .build();
+    }
+    @GetMapping("{code}/courses-support")
+    public ApiResponse<Object> getCoursesSupportByTrackId(@PathVariable String code) {
+        return ApiResponse
+                .builder()
+                .code(200)
+                .message("Success")
+                .data(trackService.getCoursesByTrackCode(code,"Support"))
                 .build();
     }
 }
